@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SUN EXPLORER</title>
+    <title>SUN EXPLORER ULTIMATE</title>
     <!-- PWA manifest и иконки -->
     <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiU1VOIEVYUExPUkVSIFVMTElNQVRFIiwic2hvcnRfbmFtZSI6IlN1biBFeHBsb3JlciIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMDAwMDAwIiwidGhlbWVfY29sb3IiOiIjZmY0NDAwIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmclMjB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnJTIwdmlld0JveD0nMCAwIDEwMCAxMDAnJTNFJTNDY2lyY2xlJTIwY3g9JzUwJyUyMGN5PSc1MCclMjByPSc0MCclMjBmaWxsPSclMjNmZmE1MDAnLyUzRSUzQy9zdmclM0UiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCIsInNpemVzIjoiNTEyeDUxMiJ9XX0=">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23ffa500'/%3E%3C/svg%3E">
@@ -165,7 +165,7 @@
     <div id="swipe-hint-wrapper">
         <div id="swipe-hint">
             <span class="arrow">←</span>
-            <span>Свайпайте модель для навигации</span>
+            <span id="swipe-text">Свайпайте модель для навигации</span>
             <span class="arrow">→</span>
         </div>
     </div>
@@ -189,48 +189,51 @@ const nav = document.getElementById('nav-chips');
 const swipeHint = document.getElementById('swipe-hint');
 let swipeUsed = false;
 
-const data = [
-    {
-        name: "Ядро",
-        desc: "Центральная лаборатория синтеза. Здесь гравитация сжимает водород до чудовищной плотности, заставляя ядра атомов сливаться. Энергия, рожденная здесь сегодня в виде гамма-излучения, будет пробиваться к поверхности тысячи лет, прежде чем станет видимым светом.",
-        stats: "15.7М K | 250 млрд атм | Синтез гелия",
-        color: "#ffffff", pCount: 1600, mode: 'fusion'
-    },
-    {
-        name: "Лучистая зона",
-        desc: "Энергия перемещается через диффузию фотонов. Из-за экстремальной плотности фотон пролетает лишь доли миллиметра перед столкновением с ионами плазмы. Этот процесс 'случайного блуждания' занимает от 17 000 до 170 000 лет.",
-        stats: "7М - 2М K | Случайное блуждание света",
-        color: "#fff0a0", pCount: 2000, mode: 'walk'
-    },
-    {
-        name: "Зона конвекции",
-        desc: "Здесь вещество начинает физически перемещаться гигантскими вихрями. Теплая плазма поднимается, отдает энергию фотосфере и падает вниз. Именно это движение создает магнитное 'динамо' Солнца и пятна на его поверхности.",
-        stats: "2М - 5800 K | Потоки плазмы (Динамо)",
-        color: "#ff9900", pCount: 1300, mode: 'cells'
-    },
-    {
-        name: "Атмосфера",
-        desc: "Включает фотосферу и корону. Корона загадочно разогрета до миллионов градусов магнитными волнами. Отсюда берет начало солнечный ветер — поток заряженных частиц, летящих к Земле со скоростью 450 км/с.",
-        stats: "Корона: 2М K | Ветер: 450 км/с | CME активны",
-        color: "#ff4400", pCount: 900, mode: 'corona'
-    }
+// --- Автоматическое определение языка ---
+const userLang = (navigator.language || navigator.userLanguage || 'en').startsWith('ru') ? 'ru' : 'en';
+
+const uiTexts = {
+  ru: {
+    swipe: "Свайпайте модель для навигации",
+    defaultStats: "Загрузка данных...",
+    defaultInfo: "Выберите слой для начала анализа."
+  },
+  en: {
+    swipe: "Swipe the model to navigate",
+    defaultStats: "Loading data...",
+    defaultInfo: "Select a layer to start analysis."
+  }
+};
+
+const dataRu = [
+    { name: "Ядро", desc: "Центральная лаборатория синтеза. Здесь гравитация сжимает водород до чудовищной плотности, заставляя ядра атомов сливаться. Энергия, рожденная здесь сегодня в виде гамма-излучения, будет пробиваться к поверхности тысячи лет, прежде чем станет видимым светом.", stats: "15.7М K | 250 млрд атм | Синтез гелия", color: "#ffffff", pCount: 1600, mode: 'fusion' },
+    { name: "Лучистая зона", desc: "Энергия перемещается через диффузию фотонов. Из-за экстремальной плотности фотон пролетает лишь доли миллиметра перед столкновением с ионами плазмы. Этот процесс 'случайного блуждания' занимает от 17 000 до 170 000 лет.", stats: "7М - 2М K | Случайное блуждание света", color: "#fff0a0", pCount: 2000, mode: 'walk' },
+    { name: "Зона конвекции", desc: "Здесь вещество начинает физически перемещаться гигантскими вихрями. Теплая плазма поднимается, отдает энергию фотосфере и падает вниз. Именно это движение создает магнитное 'динамо' Солнца и пятна на его поверхности.", stats: "2М - 5800 K | Потоки плазмы (Динамо)", color: "#ff9900", pCount: 1300, mode: 'cells' },
+    { name: "Атмосфера", desc: "Включает фотосферу и корону. Корона загадочно разогрета до миллионов градусов магнитными волнами. Отсюда берет начало солнечный ветер — поток заряженных частиц, летящих к Земле со скоростью 450 км/с.", stats: "Корона: 2М K | Ветер: 450 км/с | CME активны", color: "#ff4400", pCount: 2200, mode: 'corona' }
 ];
+const dataEn = [
+    { name: "Core", desc: "The central fusion laboratory. Gravity compresses hydrogen to monstrous densities, forcing atomic nuclei to fuse. The energy born here as gamma rays will take thousands of years to reach the surface and become visible light.", stats: "15.7M K | 250B atm | Helium synthesis", color: "#ffffff", pCount: 1600, mode: 'fusion' },
+    { name: "Radiative Zone", desc: "Energy moves through photon diffusion. Due to extreme density, a photon travels only fractions of a millimeter before colliding with plasma ions. This 'random walk' process takes between 17,000 and 170,000 years.", stats: "7M - 2M K | Random walk of light", color: "#fff0a0", pCount: 2000, mode: 'walk' },
+    { name: "Convection Zone", desc: "Matter physically moves in giant eddies. Hot plasma rises, releases energy to the photosphere, and falls back down. This motion creates the magnetic dynamo of the Sun and sunspots on its surface.", stats: "2M - 5800 K | Plasma flows (Dynamo)", color: "#ff9900", pCount: 1300, mode: 'cells' },
+    { name: "Atmosphere", desc: "Includes the photosphere and corona. The corona is mysteriously heated to millions of degrees by magnetic waves. The solar wind — a stream of charged particles traveling at 450 km/s — originates here and heads toward Earth.", stats: "Corona: 2M K | Wind: 450 km/s | CME active", color: "#ff4400", pCount: 2200, mode: 'corona' }
+];
+
+const data = userLang === 'ru' ? dataRu : dataEn;
+const ui = uiTexts[userLang];
+
+document.getElementById('swipe-text').innerText = ui.swipe;
+document.getElementById('stats').innerHTML = ui.defaultStats;
+document.getElementById('info').innerText = ui.defaultInfo;
 
 let current = 0, w, h, sunR, centerX, centerY, particles = [];
 
 function init() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-    
     centerX = w / 2;
-    // На десктопе (ширина >= 768) модель ровно по центру, иначе чуть ниже
-    if (w >= 768) {
-        centerY = h / 2;
-    } else {
-        centerY = h * 0.42;
-    }
+    if (w >= 768) centerY = h / 2;
+    else centerY = h * 0.42;
     sunR = Math.min(w, h) * 0.46;
-    
     if(nav.innerHTML === "") {
         data.forEach((l, i) => {
             const btn = document.createElement('button');
@@ -250,15 +253,10 @@ function switchLayer(index) {
         b.className = i === current ? 'layer-btn active' : 'layer-btn';
         if(i === current) b.scrollIntoView({ behavior: 'smooth', inline: 'center' });
     });
-    
     document.getElementById('title').innerText = data[current].name;
     document.getElementById('info').innerText = data[current].desc;
     document.getElementById('stats').innerHTML = data[current].stats;
-    
-    if (swipeHint && !swipeUsed && window.innerWidth < 768) {
-        swipeHint.style.display = 'inline-flex';
-    }
-    
+    if (swipeHint && !swipeUsed && window.innerWidth < 768) swipeHint.style.display = 'inline-flex';
     particles = [];
     for(let i=0; i < data[current].pCount; i++) particles.push(new Particle(data[current].mode));
 }
@@ -267,38 +265,28 @@ document.getElementById('desktop-left').onclick = () => switchLayer(current - 1)
 document.getElementById('desktop-right').onclick = () => switchLayer(current + 1);
 
 let touchStartX = 0;
-
 if (window.innerWidth < 768) {
-    window.addEventListener('touchstart', e => {
-        touchStartX = e.touches[0].clientX;
-    }, {passive: true});
-
+    window.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, {passive: true});
     window.addEventListener('touchend', e => {
         if (e.changedTouches[0].clientY < 120) return;
         let dx = touchStartX - e.changedTouches[0].clientX;
         if (Math.abs(dx) > 40) {
             dx > 0 ? switchLayer(current + 1) : switchLayer(current - 1);
-            if (!swipeUsed && swipeHint) {
-                swipeUsed = true;
-                swipeHint.style.display = 'none';
-            }
+            if (!swipeUsed && swipeHint) { swipeUsed = true; swipeHint.style.display = 'none'; }
         }
     }, {passive: true});
 }
 
 window.addEventListener('mousedown', (e) => {
     if (e.target === document.getElementById('desktop-left') || e.target === document.getElementById('desktop-right') ||
-        document.getElementById('desktop-left').contains(e.target) || document.getElementById('desktop-right').contains(e.target)) {
-        return;
-    }
+        document.getElementById('desktop-left').contains(e.target) || document.getElementById('desktop-right').contains(e.target)) return;
     if (e.clientY < 120) return;
-    const dx = (e.clientX - centerX);
-    const dy = (e.clientY - centerY);
+    const dx = (e.clientX - centerX), dy = (e.clientY - centerY);
     const dist = Math.hypot(dx, dy) / sunR;
-    
+    // Тап по площади зоны: оригинальные границы из начала
     if (dist < 0.35) switchLayer(0);
     else if (dist < 0.75) switchLayer(1);
-    else if (dist < 1.25) switchLayer(2);
+    else if (dist < 1.15) switchLayer(2);
     else if (dist < 2.5) switchLayer(3);
 });
 
@@ -310,9 +298,8 @@ class Particle {
         else if(this.mode === 'walk') { this.d = sunR * 0.3 + Math.random() * (sunR * 0.4); }
         else if(this.mode === 'cells') { this.d = sunR * 0.7 + Math.random() * (sunR * 0.3); this.life = Math.random(); }
         else { 
-            this.d = sunR * (0.95 + Math.random() * 0.5);
-            this.v = 0; 
-            this.angleSpeed = 0.003 + Math.random() * 0.008;
+            this.d = sunR * (0.98 + Math.random() * 0.08);
+            this.v = 2 + Math.random() * 4;
         }
     }
     update() {
@@ -324,10 +311,8 @@ class Particle {
         }
         else if(this.mode === 'cells') { this.a += 0.006; this.d += Math.sin(this.life * 5) * 0.9; this.life += 0.01; }
         else { 
-            this.a += this.angleSpeed;
-            this.d += (Math.random() - 0.5) * 1.2;
-            if(this.d < sunR * 0.92) this.d = sunR * 0.92;
-            if(this.d > sunR * 1.48) this.d = sunR * 1.48;
+            this.d += this.v;
+            if (this.d > sunR * 3.5 || this.d > w || this.d > h) this.reset();
         }
     }
     draw() {
@@ -342,22 +327,19 @@ class Particle {
 function loop() {
     ctx.fillStyle = 'black';
     ctx.fillRect(0, 0, w, h);
-    
     const g = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, sunR * 1.3);
     g.addColorStop(0, 'rgba(255,100,0,0.18)');
     g.addColorStop(1, 'transparent');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
-
     particles.forEach(p => { p.update(); p.draw(); });
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    // Исходные круги: 0.3, 0.7, 1.0 с прозрачностью 0.08
+    ctx.strokeStyle = 'rgba(255,255,255,0.20)';
     [0.3, 0.7, 1.0].forEach(m => {
         ctx.beginPath();
         ctx.arc(centerX, centerY, sunR * m, 0, Math.PI*2);
         ctx.stroke();
     });
-
     requestAnimationFrame(loop);
 }
 
