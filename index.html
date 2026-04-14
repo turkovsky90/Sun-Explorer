@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SUN EXPLORER ULTIMATE</title>
+    <!-- PWA manifest и иконки -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiU1VOIEVYUExPUkVSIFVMTElNQVRFIiwic2hvcnRfbmFtZSI6IlN1biBFeHBsb3JlciIsInN0YXJ0X3VybCI6Ii4iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMDAwMDAwIiwidGhlbWVfY29sb3IiOiIjZmY0NDAwIiwiaWNvbnMiOlt7InNyYyI6ImRhdGE6aW1hZ2Uvc3ZnK3htbCwlM0NzdmclMjB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnJTIwdmlld0JveD0nMCAwIDEwMCAxMDAnJTNFJTNDY2lyY2xlJTIwY3g9JzUwJyUyMGN5PSc1MCclMjByPSc0MCclMjBmaWxsPSclMjNmZmE1MDAnLyUzRSUzQy9zdmclM0UiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCIsInNpemVzIjoiNTEyeDUxMiJ9XX0=">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23ffa500'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='%23ffa500'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#000000">
+    <style>
+        body { 
+            margin: 0; background: #000; color: #fff; 
+            font-family: -apple-system, system-ui, Roboto, sans-serif; 
+            overflow: hidden; touch-action: none; width: 100vw; height: 100vh;
+        }
+        
+        canvas { display: block; }
+        
+        #ui-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; display: flex; flex-direction: column;
+        }
+
+        #top-bar {
+            margin-top: 80px; pointer-events: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .nav-btn { display: none; }
+
+        /* Десктопные стрелки */
+        .desktop-nav-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-size: 64px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            transition: 0.2s;
+            display: none;
+            pointer-events: auto;
+        }
+        .desktop-nav-btn:hover { color: #fff; text-shadow: 0 0 10px rgba(255,100,0,0.8); }
+        #desktop-left { left: 20px; }
+        #desktop-right { right: 20px; }
+
+        @media (min-width: 768px) {
+            .desktop-nav-btn { display: block; }
+            #swipe-hint { display: none !important; }
+        }
+
+        @media (max-width: 767px) {
+            .desktop-nav-btn { display: none; }
+        }
+
+        #nav-chips {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            height: 48px;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        #nav-chips::-webkit-scrollbar { display: none; }
+
+        @media (max-width: 767px) {
+            #nav-chips {
+                width: 100%;
+                padding: 0 10px;
+            }
+        }
+        @media (min-width: 768px) {
+            #nav-chips {
+                justify-content: center;
+                width: auto;
+                max-width: 90%;
+                margin: 0 auto;
+            }
+        }
+
+        .layer-btn {
+            background: rgba(40,40,40,0.7);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #ccc;
+            padding: 0 20px;
+            cursor: pointer;
+            border-radius: 12px;
+            font-size: 14px;
+            white-space: nowrap;
+            height: 100%;
+            box-sizing: border-box;
+            transition: 0.2s;
+            flex-shrink: 0;
+        }
+        .layer-btn.active { background: #fff; color: #000; border-color: #fff; font-weight: bold; }
+
+        #swipe-hint-wrapper {
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            margin-top: 12px;
+            margin-bottom: 8px;
+        }
+        #swipe-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 16px;
+            border-radius: 8px;
+            background: none;
+            border: none;
+            font-size: 11px;
+            color: #fff;
+            text-transform: uppercase;
+            font-weight: bold;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        .arrow {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 14px;
+            font-weight: bold;
+            pointer-events: none;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.6; transform: scale(1); }
+        }
+
+        #content-box {
+            margin-top: auto; margin-bottom: 20px; padding: 0 30px;
+            pointer-events: none; width: 100%; box-sizing: border-box;
+        }
+
+        .text-container { max-width: 600px; margin: 0 auto; text-align: left; }
+
+        #title { font-size: 28px; font-weight: 900; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+        #stats { font-family: monospace; color: #ffcc00; font-size: 15px; margin-bottom: 12px; font-weight: bold; }
+        #info { font-size: 15px; line-height: 1.5; color: #ddd; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<canvas id="s"></canvas>
+
+<div id="ui-layer">
+    <div id="top-bar">
+        <div id="nav-chips"></div>
+    </div>
+
+    <div id="swipe-hint-wrapper">
+        <div id="swipe-hint">
+            <span class="arrow">←</span>
+            <span>Свайпайте модель для навигации</span>
+            <span class="arrow">→</span>
+        </div>
+    </div>
+
+    <div id="content-box">
+        <div class="text-container">
+            <div id="title">Солнце</div>
+            <div id="stats">Загрузка данных...</div>
+            <div id="info">Выберите слой для начала анализа.</div>
+        </div>
+    </div>
+</div>
+
+<button class="desktop-nav-btn" id="desktop-left">‹</button>
+<button class="desktop-nav-btn" id="desktop-right">›</button>
+
+<script>
+const canvas = document.getElementById('s');
+const ctx = canvas.getContext('2d');
+const nav = document.getElementById('nav-chips');
+const swipeHint = document.getElementById('swipe-hint');
+let swipeUsed = false;
+
+const data = [
+    {
+        name: "Ядро",
+        desc: "Центральная лаборатория синтеза. Здесь гравитация сжимает водород до чудовищной плотности, заставляя ядра атомов сливаться. Энергия, рожденная здесь сегодня в виде гамма-излучения, будет пробиваться к поверхности тысячи лет, прежде чем станет видимым светом.",
+        stats: "15.7М K | 250 млрд атм | Синтез гелия",
+        color: "#ffffff", pCount: 1600, mode: 'fusion'
+    },
+    {
+        name: "Лучистая зона",
+        desc: "Энергия перемещается через диффузию фотонов. Из-за экстремальной плотности фотон пролетает лишь доли миллиметра перед столкновением с ионами плазмы. Этот процесс 'случайного блуждания' занимает от 17 000 до 170 000 лет.",
+        stats: "7М - 2М K | Случайное блуждание света",
+        color: "#fff0a0", pCount: 2000, mode: 'walk'
+    },
+    {
+        name: "Зона конвекции",
+        desc: "Здесь вещество начинает физически перемещаться гигантскими вихрями. Теплая плазма поднимается, отдает энергию фотосфере и падает вниз. Именно это движение создает магнитное 'динамо' Солнца и пятна на его поверхности.",
+        stats: "2М - 5800 K | Потоки плазмы (Динамо)",
+        color: "#ff9900", pCount: 1300, mode: 'cells'
+    },
+    {
+        name: "Атмосфера",
+        desc: "Включает фотосферу и корону. Корона загадочно разогрета до миллионов градусов магнитными волнами. Отсюда берет начало солнечный ветер — поток заряженных частиц, летящих к Земле со скоростью 450 км/с.",
+        stats: "Корона: 2М K | Ветер: 450 км/с | CME активны",
+        color: "#ff4400", pCount: 900, mode: 'corona'
+    }
+];
+
+let current = 0, w, h, sunR, centerX, centerY, particles = [];
+
+function init() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    
+    centerX = w / 2;
+    // На десктопе (ширина >= 768) модель ровно по центру, иначе чуть ниже
+    if (w >= 768) {
+        centerY = h / 2;
+    } else {
+        centerY = h * 0.42;
+    }
+    sunR = Math.min(w, h) * 0.46;
+    
+    if(nav.innerHTML === "") {
+        data.forEach((l, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'layer-btn';
+            btn.innerText = l.name;
+            btn.onclick = (e) => { e.stopPropagation(); switchLayer(i); };
+            nav.appendChild(btn);
+        });
+    }
+    switchLayer(current);
+}
+
+function switchLayer(index) {
+    current = (index + data.length) % data.length;
+    const btns = document.querySelectorAll('.layer-btn');
+    btns.forEach((b, i) => {
+        b.className = i === current ? 'layer-btn active' : 'layer-btn';
+        if(i === current) b.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+    });
+    
+    document.getElementById('title').innerText = data[current].name;
+    document.getElementById('info').innerText = data[current].desc;
+    document.getElementById('stats').innerHTML = data[current].stats;
+    
+    if (swipeHint && !swipeUsed && window.innerWidth < 768) {
+        swipeHint.style.display = 'inline-flex';
+    }
+    
+    particles = [];
+    for(let i=0; i < data[current].pCount; i++) particles.push(new Particle(data[current].mode));
+}
+
+document.getElementById('desktop-left').onclick = () => switchLayer(current - 1);
+document.getElementById('desktop-right').onclick = () => switchLayer(current + 1);
+
+let touchStartX = 0;
+
+if (window.innerWidth < 768) {
+    window.addEventListener('touchstart', e => {
+        touchStartX = e.touches[0].clientX;
+    }, {passive: true});
+
+    window.addEventListener('touchend', e => {
+        if (e.changedTouches[0].clientY < 120) return;
+        let dx = touchStartX - e.changedTouches[0].clientX;
+        if (Math.abs(dx) > 40) {
+            dx > 0 ? switchLayer(current + 1) : switchLayer(current - 1);
+            if (!swipeUsed && swipeHint) {
+                swipeUsed = true;
+                swipeHint.style.display = 'none';
+            }
+        }
+    }, {passive: true});
+}
+
+window.addEventListener('mousedown', (e) => {
+    if (e.target === document.getElementById('desktop-left') || e.target === document.getElementById('desktop-right') ||
+        document.getElementById('desktop-left').contains(e.target) || document.getElementById('desktop-right').contains(e.target)) {
+        return;
+    }
+    if (e.clientY < 120) return;
+    const dx = (e.clientX - centerX);
+    const dy = (e.clientY - centerY);
+    const dist = Math.hypot(dx, dy) / sunR;
+    
+    if (dist < 0.35) switchLayer(0);
+    else if (dist < 0.75) switchLayer(1);
+    else if (dist < 1.25) switchLayer(2);
+    else if (dist < 2.5) switchLayer(3);
+});
+
+class Particle {
+    constructor(mode) { this.mode = mode; this.reset(); }
+    reset() {
+        this.a = Math.random() * Math.PI * 2;
+        if(this.mode === 'fusion') { this.d = Math.random() * (sunR * 0.3); this.v = 0.6 + Math.random() * 0.4; }
+        else if(this.mode === 'walk') { this.d = sunR * 0.3 + Math.random() * (sunR * 0.4); }
+        else if(this.mode === 'cells') { this.d = sunR * 0.7 + Math.random() * (sunR * 0.3); this.life = Math.random(); }
+        else { 
+            this.d = sunR * (0.95 + Math.random() * 0.5);
+            this.v = 0; 
+            this.angleSpeed = 0.003 + Math.random() * 0.008;
+        }
+    }
+    update() {
+        if(this.mode === 'fusion') { this.d += this.v; if(this.d > sunR * 0.3) this.d = 0; }
+        else if(this.mode === 'walk') { 
+            this.a += (Math.random()-0.5) * 0.8; 
+            this.d += (Math.random()-0.48) * 3.5; 
+            if(this.d < sunR * 0.3 || this.d > sunR * 0.7) this.d = sunR * 0.5; 
+        }
+        else if(this.mode === 'cells') { this.a += 0.006; this.d += Math.sin(this.life * 5) * 0.9; this.life += 0.01; }
+        else { 
+            this.a += this.angleSpeed;
+            this.d += (Math.random() - 0.5) * 1.2;
+            if(this.d < sunR * 0.92) this.d = sunR * 0.92;
+            if(this.d > sunR * 1.48) this.d = sunR * 1.48;
+        }
+    }
+    draw() {
+        const x = centerX + Math.cos(this.a) * this.d;
+        const y = centerY + Math.sin(this.a) * this.d;
+        if (x < 0 || x > w || y < 0 || y > h) return;
+        ctx.fillStyle = data[current].color;
+        ctx.fillRect(x, y, (this.mode === 'fusion' ? 3 : 1.5), (this.mode === 'fusion' ? 3 : 1.5));
+    }
+}
+
+function loop() {
+    ctx.fillStyle = 'black';
+    ctx.fillRect(0, 0, w, h);
+    
+    const g = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, sunR * 1.3);
+    g.addColorStop(0, 'rgba(255,100,0,0.18)');
+    g.addColorStop(1, 'transparent');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    particles.forEach(p => { p.update(); p.draw(); });
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    [0.3, 0.7, 1.0].forEach(m => {
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, sunR * m, 0, Math.PI*2);
+        ctx.stroke();
+    });
+
+    requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', () => {
+    init();
+    particles = [];
+    for(let i=0; i < data[current].pCount; i++) particles.push(new Particle(data[current].mode));
+});
+init();
+loop();
+</script>
+</body>
+</html>
